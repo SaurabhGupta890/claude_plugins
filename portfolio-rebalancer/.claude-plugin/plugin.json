@@ -1,0 +1,8 @@
+{
+  "name": "portfolio-rebalancer",
+  "version": "1.8.1",
+  "description": "Guides an India ROR / US NRA investor through concentration-risk diagnosis and cross-border tax reconciliation as one journey: a consequence map, goal buckets, a rebalancing plan, an execution ledger, and a live monitoring dashboard.",
+  "author": {
+    "name": "Saurabh Gupta"
+  }
+}

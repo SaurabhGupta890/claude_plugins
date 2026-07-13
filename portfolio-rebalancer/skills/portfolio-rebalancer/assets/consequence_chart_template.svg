@@ -1,0 +1,71 @@
+<!--
+  Consequence chart template — the single, inline, forward-risk chart for Phase 3 Output A.
+  Render this with the visualization tool (show_widget) so it lands INLINE in chat, not as a
+  sidebar file. It replaces the old matplotlib value+drawdown chart.
+
+  THE FRAMING (do not revert to a backward-looking value race):
+  Both bars start at the SAME value the person holds TODAY. The only thing that differs is how
+  much one bad year (each approach's worst historical peak-to-trough drop) takes away. Never
+  rewind to a past start — for a position that is concentrated *because it won*, a backward
+  comparison always favours holding and defeats the purpose. Forward risk on today's value is the
+  honest, decision-relevant question.
+
+  SUBSTITUTION — replace every {{TOKEN}}:
+    {{TODAY_VALUE}}   e.g. "₹5.25 Cr"        (the person's current value of the concentrated book)
+    {{KEEP_LABEL}}    e.g. "Keep all (AMZN + Micron)"
+    {{KEEP_KEEPS}}    e.g. "keeps ₹2.36 Cr"  (today value minus the crash loss)
+    {{KEEP_LOSE_PCT}} e.g. "55%"             (concentrated names' combined worst drawdown, web-fetched)
+    {{KEEP_LOSS}}     e.g. "−₹2.89 Cr"       (today value × that drawdown)
+    {{KEEP_KEPT_W}}   kept-bar width in px   = round( (keep_value / today_value) * 756 )
+    {{KEEP_LOSE_X}}   = 24 + {{KEEP_KEPT_W}}
+    {{KEEP_LOSE_W}}   = 756 − {{KEEP_KEPT_W}}
+    {{KEEP_LOSE_MID}} = {{KEEP_LOSE_X}} + {{KEEP_LOSE_W}}/2   (centres the "loses %" label)
+    {{DIV_KEEPS}}     e.g. "keeps ₹4.20 Cr"
+    {{DIV_LOSE_PCT}}  e.g. "20%"             (diversified sleeve's worst drawdown, web-fetched)
+    {{DIV_LOSS}}      e.g. "−₹1.05 Cr"
+    {{DIV_KEPT_W}}    = round( (div_keep_value / today_value) * 756 )
+    {{DIV_LOSE_X}}    = 24 + {{DIV_KEPT_W}}
+    {{DIV_LOSE_W}}    = 756 − {{DIV_KEPT_W}}
+
+  Both bars use the SAME full width (756px at x=24) so they are directly comparable — the visual
+  point is that the diversified bar's red "loses" chunk is much smaller.
+-->
+<svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" font-family="var(--font-voice, ui-sans-serif, system-ui, -apple-system, sans-serif)">
+<title id="t">What one bad year does to your {{TODAY_VALUE}} portfolio</title>
+<desc id="d">Both start at {{TODAY_VALUE}} today. Keeping the concentrated names risks {{KEEP_LOSE_PCT}} ({{KEEP_LOSS}}). Diversifying to a broad core risks {{DIV_LOSE_PCT}} ({{DIV_LOSS}}).</desc>
+<style>
+  .title{fill:var(--text-primary,#151515);font-size:31px;font-weight:800}
+  .sub{fill:var(--text-secondary,#5c6570);font-size:15px}
+  .kh{font-size:19px;font-weight:700}
+  .kept{fill:var(--text-primary,#2a2a2a);font-size:18px}
+  .lose{fill:#ffffff;font-size:15px;font-weight:700}
+  .big{font-size:36px;font-weight:800}
+  .foot{fill:var(--text-secondary,#5c6570);font-size:14px}
+  .footb{fill:var(--text-primary,#151515);font-size:15px;font-weight:700}
+  .red{fill:#c0392b} .grn{fill:#2e7d32}
+</style>
+
+<text x="500" y="46" text-anchor="middle" class="title">You hold {{TODAY_VALUE}} today. What one bad year does to it.</text>
+<text x="24" y="92" class="sub">Same {{TODAY_VALUE}} starting point — “broad core” means trimming the concentrated names to ~10% of the book and spreading the rest.</text>
+
+<!-- Bar 1: Keep all -->
+<text x="24" y="168" class="kh red">{{KEEP_LABEL}}</text>
+<rect x="24" y="188" width="{{KEEP_KEPT_W}}" height="112" fill="#f6dcd7" stroke="#c0392b" stroke-width="1.5"/>
+<rect x="{{KEEP_LOSE_X}}" y="188" width="{{KEEP_LOSE_W}}" height="112" fill="#c0453a" stroke="#c0392b" stroke-width="1.5"/>
+<text x="44" y="250" class="kept">{{KEEP_KEEPS}}</text>
+<text x="{{KEEP_LOSE_MID}}" y="238" text-anchor="middle" class="lose">loses</text>
+<text x="{{KEEP_LOSE_MID}}" y="262" text-anchor="middle" class="lose">{{KEEP_LOSE_PCT}}</text>
+<text x="815" y="256" class="big red">{{KEEP_LOSS}}</text>
+
+<!-- Bar 2: Diversify -->
+<text x="24" y="348" class="kh grn">Diversify to a broad core</text>
+<rect x="24" y="368" width="{{DIV_KEPT_W}}" height="112" fill="#d9ecda" stroke="#2e7d32" stroke-width="1.5"/>
+<rect x="{{DIV_LOSE_X}}" y="368" width="{{DIV_LOSE_W}}" height="112" fill="#c0453a" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="44" y="430" class="kept">{{DIV_KEEPS}}</text>
+<text x="{{DIV_LOSE_MID}}" y="418" text-anchor="middle" class="lose">loses</text>
+<text x="{{DIV_LOSE_MID}}" y="442" text-anchor="middle" class="lose">{{DIV_LOSE_PCT}}</text>
+<text x="815" y="436" class="big grn">{{DIV_LOSS}}</text>
+
+<text x="500" y="580" text-anchor="middle" class="foot">The {{KEEP_LOSE_PCT}} and {{DIV_LOSE_PCT}} are each approach’s worst historical peak-to-trough drop, applied to today’s {{TODAY_VALUE}}.</text>
+<text x="500" y="612" text-anchor="middle" class="footb">Diversifying does not change today’s value — it changes how much one bad year can take away.</text>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "name": "crossledger",
+  "owner": { "name": "Saurabh Gupta" },
+  "plugins": [
+    {
+      "name": "portfolio-rebalancer",
+      "source": "./portfolio-rebalancer",
+      "description": "Concentration diagnosis + cross-border tax execution for India ROR / US NRA investors: consequence map, goal buckets, rebalancing plan with specific-lot tax minimisation, execution ledger, and live dashboard."
+    }
+  ]
+}
