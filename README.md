@@ -1,4 +1,4 @@
-# saurabh-finance — Claude Code plugin marketplace
+# crossledger — Claude Code plugin marketplace
 
 Install:
 
