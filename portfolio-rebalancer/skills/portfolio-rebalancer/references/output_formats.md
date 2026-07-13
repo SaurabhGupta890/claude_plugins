@@ -32,8 +32,8 @@ holds today**, showing how much one bad year takes from each:
 - **Diversified bar** — the *same* today's value; a much smaller red chunk = the broad core's worst
   drawdown (typically ~15–20%) × today's value.
 
-Both losses on the **same base**, so the comparison is fair. The big loss number (e.g. "−₹2.89 Cr"
-vs "−₹1.05 Cr") is the biggest text. Footer: "Diversifying does not change today's value — it
+Both losses on the **same base**, so the comparison is fair. The big loss number (e.g. "−₹2.20 Cr"
+vs "−₹0.80 Cr") is the biggest text. Footer: "Diversifying does not change today's value — it
 changes how much one bad year can take away."
 
 **Forward risk only — never a backward value race.** Do not rewind to a past equal start; for a
@@ -254,11 +254,11 @@ Columns for every phase table:
   **Regular→Direct switch** row *only if the data confirms Regular plans* — don't template that
   saving on assumption.
 - **Running tax total** as an italic line under each phase table (e.g. "*FY tax locked to date:
-  ~₹14.1L net*").
+  ~₹12L net*").
 - **Admin rows to always include:** turn OFF DRIP; open 10b5-1 plan (if employed); engage
   cross-border CA; file ITR + Schedule FA; open IBKR for UCITS access.
 - Add a note under the sell ladder explaining the price triggers and any surcharge-tier stop
-  (e.g. "stop selling on PAN once realized gains reach ~₹62L / the ₹1 Cr line").
+  (e.g. "stop selling on PAN once realized gains reach ~₹50L / the ₹1 Cr line").
 
 The ongoing section holds guardrails (caps: single ≤8%, sector ≤20%, employer ≤5%; new core →
 UCITS), the buy/sell accelerators, and the review cadence (earnings + FY-ends only). End-footnote

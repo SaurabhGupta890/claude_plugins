@@ -157,19 +157,27 @@ you to remember.
 
 # Phase 2 — Data gathering
 
-**Ask which path they want — don't force document upload.** The consequence map is the value the
-person came for, and it must not sit behind a privacy wall. Open with the choice:
+**STOP — the FIRST thing in Phase 2 is the path choice. Do NOT ask a single position, holding,
+lot, or vest question until the person has picked A or B.** Making an upload-ready person answer a
+rough questionnaire first is the top onboarding complaint — offering the questions before the
+upload option is a bug, not the flow. Present **both options neutrally and up front** (don't lead
+with, favour, or default to the manual path), then **wait for an explicit choice**:
 
 > "Two ways to do this — whichever you prefer:
-> **(A)** Give me a few rough numbers now (about a minute) — I'll build your consequence map right
-> away, and you can upload statements later to make it exact.
+> **(A)** Answer a few quick questions now (about a minute) and I'll build a rough consequence map
+> you can refine later, **or**
 > **(B)** Upload your statements now (US broker export, CAS, AIS) and I'll build a precise map from
 > the start."
 
-Let them pick. Some people won't share documents at all — they still get a real, useful map from
-Path A. Those who want precision up front take Path B. A Path-A user can always harden later.
+- If they pick **(B)**, go **straight to Path B (upload)** and **skip the rough questions entirely.**
+- If they pick **(A)**, ask the Path A questions below.
+- If they're unsure, describe the trade in one line (A = faster, rough, no documents; B = exact,
+  needs statements) and let them choose — don't choose for them.
 
-## Path A — Rough inputs → estimated map (privacy-friendly, the value-first path)
+Some people won't share documents at all — they still get a real map from Path A and can harden it
+later. Never route into the questionnaire by default.
+
+## Path A — Rough inputs → estimated map (manual entry, no upload)
 
 Four quick questions; **ranges are fine**:
 1. Which stock is the concentration? (ticker)
@@ -232,8 +240,8 @@ e.g.:
 
 ```
 Ready for the consequence map:
-  [x] Total household value ...... ₹16.1 Cr
-  [x] Concentrated position ...... AMZN 42% of household
+  [x] Total household value ...... ₹10 Cr
+  [x] Concentrated position ...... AMZN 40% of household
   [x] Residency ................. ROR + NRA confirmed
   [ ] Lot-level vest data ....... not yet (will use average basis, flagged approximate)
 ```
@@ -400,7 +408,7 @@ horizon book: that's the over-safe signal.
 withdrawal rate is **real (inflation-adjusted)** or nominal, and how the spend grows over a
 multi-decade horizon. The clean framing: hold the withdrawal rate constant in *real* terms and
 let the **equity sleeve** carry the inflation growth — that's precisely why Survival isn't 100%
-bonds. If you quote "₹24L/yr forever," name whether that's today's rupees held real, so a reader
+bonds. If you quote "₹20L/yr forever," name whether that's today's rupees held real, so a reader
 doesn't silently assume a fixed nominal amount that erodes.
 
 ## GATE 2 — stop and confirm

@@ -11,18 +11,18 @@
   honest, decision-relevant question.
 
   SUBSTITUTION — replace every {{TOKEN}}:
-    {{TODAY_VALUE}}   e.g. "₹5.25 Cr"        (the person's current value of the concentrated book)
-    {{KEEP_LABEL}}    e.g. "Keep all (AMZN + Micron)"
-    {{KEEP_KEEPS}}    e.g. "keeps ₹2.36 Cr"  (today value minus the crash loss)
+    {{TODAY_VALUE}}   e.g. "₹4 Cr"           (the person's current value of the concentrated book)
+    {{KEEP_LABEL}}    e.g. "Keep all (AMZN + NVDA)"
+    {{KEEP_KEEPS}}    e.g. "keeps ₹1.80 Cr"  (today value minus the crash loss)
     {{KEEP_LOSE_PCT}} e.g. "55%"             (concentrated names' combined worst drawdown, web-fetched)
-    {{KEEP_LOSS}}     e.g. "−₹2.89 Cr"       (today value × that drawdown)
+    {{KEEP_LOSS}}     e.g. "−₹2.20 Cr"       (today value × that drawdown)
     {{KEEP_KEPT_W}}   kept-bar width in px   = round( (keep_value / today_value) * 756 )
     {{KEEP_LOSE_X}}   = 24 + {{KEEP_KEPT_W}}
     {{KEEP_LOSE_W}}   = 756 − {{KEEP_KEPT_W}}
     {{KEEP_LOSE_MID}} = {{KEEP_LOSE_X}} + {{KEEP_LOSE_W}}/2   (centres the "loses %" label)
-    {{DIV_KEEPS}}     e.g. "keeps ₹4.20 Cr"
+    {{DIV_KEEPS}}     e.g. "keeps ₹3.20 Cr"
     {{DIV_LOSE_PCT}}  e.g. "20%"             (diversified sleeve's worst drawdown, web-fetched)
-    {{DIV_LOSS}}      e.g. "−₹1.05 Cr"
+    {{DIV_LOSS}}      e.g. "−₹0.80 Cr"
     {{DIV_KEPT_W}}    = round( (div_keep_value / today_value) * 756 )
     {{DIV_LOSE_X}}    = 24 + {{DIV_KEPT_W}}
     {{DIV_LOSE_W}}    = 756 − {{DIV_KEPT_W}}
