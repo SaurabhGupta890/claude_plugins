@@ -1,9 +1,8 @@
 # Portfolio Rebalancer — Cross-Border Concentration & Tax Intelligence
 
-A Cowork plugin for one specific person: an **India Resident & Ordinarily Resident (ROR)**
-who is a **Non-Resident Alien (NRA) for US tax**, holding a large single-stock position from
-past MNC employment (Amazon, Microsoft, Google, Meta) — RSUs/ESPP that quietly compounded
-into 30–40% of net worth.
+A plugin for an **India Resident & Ordinarily Resident (ROR)** who is a **Non-Resident Alien (NRA)
+for US tax**, holding a large single-stock position from past MNC employment (Amazon, Microsoft,
+Google, Meta) — RSUs/ESPP that quietly compounded into 30–40% of net worth.
 
 It runs **one journey with two connected halves**:
 
@@ -34,8 +33,9 @@ The journey stops for explicit confirmation at three points:
 
 ## Design principles
 
-- **Value before account linking.** Document upload (CAS / AIS / broker statement) is the
-  only data path in v1. No Gmail scan, no brokerage login, no account connection.
+- **Value before account linking.** Two data paths, the person's choice up front: quick manual
+  inputs for a rough map, or document upload (CAS / AIS / broker statement) for a precise one — no
+  Gmail scan, no brokerage login, no account connection.
 - **Explain the *why*.** Every recommendation cites a framework principle so the user
   understands the logic, not just the checklist.
 - **Decision-support, not tax advice.** Every tax output ends with "confirm effective rates

@@ -1,12 +1,23 @@
 # crossledger — Claude Code plugin marketplace
 
-Install:
+A marketplace hosting the **portfolio-rebalancer** plugin.
 
-    /plugin marketplace add <your-github-user>/portfolio-rebalancer-marketplace
-    /plugin install portfolio-rebalancer@saurabh-finance
+## Install
 
-Update (after a new version is pushed):
+```
+/plugin marketplace add SaurabhGupta890/claude_plugins
+/plugin install portfolio-rebalancer@crossledger
+```
 
-    /plugin marketplace update
+## Update (after a new version is pushed)
 
-Contains **portfolio-rebalancer** — see `portfolio-rebalancer/README.md`.
+```
+/plugin marketplace update
+```
+
+## Contents
+
+- **portfolio-rebalancer** — concentration diagnosis + cross-border tax execution for an India
+  Resident-and-Ordinarily-Resident who is a US Non-Resident Alien. Produces a consequence map,
+  goal buckets, a rebalancing plan with specific-lot tax minimisation, an execution ledger, and a
+  live dashboard. See [`portfolio-rebalancer/README.md`](portfolio-rebalancer/README.md).
