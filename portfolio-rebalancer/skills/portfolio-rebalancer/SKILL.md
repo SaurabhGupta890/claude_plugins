@@ -5,16 +5,13 @@ description: >
   for an India Resident-and-Ordinarily-Resident (ROR) who is a US Non-Resident Alien (NRA). Use
   whenever someone holding a large US position from past MNC employment (Amazon/Microsoft/Google/
   Meta RSUs or ESPP) is unsure what to do about a concentrated stock, asks "is my AMZN/employer
-  stock worth the risk?", worries their portfolio is too much in one name, wants to trim but is
+  stock worth the risk?", worries their portfolio is too concentrated, wants to trim but is
   unsure of the tax, needs a rebalancing or sell plan, asks the India capital-gains tax on selling
-  US shares, or wants a consequence map, goal buckets, execution ledger, or dashboard. Trigger
-  even without the word "rebalance" — "putting off selling my Amazon stock", "too
-  concentrated", "should I sell my RSUs", "cross-border tax on US stock", "returned to India and
-  still hold vested shares" all mean this skill. Also trigger when they ask what to buy with the
-  proceeds — "build me a diversified portfolio", "which funds and how much", "exact allocation
-  with index and fixed income" — the construction engine turns goal buckets into named securities
-  and weights. Produces a consequence-map chart + Word doc, goal-bucket plan, rebalancing plan
-  with a named-security target portfolio, execution ledger, and a live monitoring dashboard.
+  US shares, or wants a consequence map, goal buckets, execution ledger, or dashboard. Also
+  trigger for "build me a diversified portfolio", "which funds and how much", or "exact
+  allocation with index and fixed income" — it turns goal buckets into named securities and
+  weights. Produces a consequence-map chart + Word doc, goal-bucket plan, rebalancing plan with
+  a named-security target portfolio, execution ledger, and a live monitoring dashboard.
 ---
 
 # Portfolio Rebalancer — Concentration Diagnosis + Cross-Border Tax Execution
