@@ -218,6 +218,14 @@ wrapper) as explicit Setup rows in the ledger.
   callout: *"Tranche tax is estimated on average cost; lot-level minimisation needs your broker
   statement — upload it to pick the lowest-gain lots and see which to keep."* Never dress up
   average-basis numbers as lot-optimised.
+- **§ Target portfolio (named securities & weights):** the output of the construction engine
+  (`references/portfolio_construction.md`, run §C1 end-to-end). One table — Instrument | Ticker |
+  Sleeve | Bucket | Currency | Weight % | ₹ amount | Account/PAN — weights summing to 100,
+  followed by three one-line confirmations: equity total matches the Phase-4 target, INR share
+  matches the liability map, no cap breached after look-through. Satellite/multibagger names
+  appear here only with a tracker entry (thesis + exit triggers per §C4); otherwise the weight
+  goes to the index. Note under the table which facts were live-verified (fund open/closed, TER,
+  TCS) and on what date.
 - **§ Reinvestment funding:** separate **one-off sale proceeds** (deploy into the person's chosen
   core, tax-efficiently, offshore where estate/PFIC rules favor it) from **recurring
   local-currency salary/SIPs** (the natural, no-FX way to build home-country exposure). Fund India

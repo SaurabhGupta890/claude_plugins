@@ -10,8 +10,11 @@ description: >
   US shares, or wants a consequence map, goal buckets, execution ledger, or dashboard. Trigger
   even without the word "rebalance" — "putting off selling my Amazon stock", "too
   concentrated", "should I sell my RSUs", "cross-border tax on US stock", "returned to India and
-  still hold vested shares" all mean this skill. Produces a consequence-map chart + Word doc,
-  goal-bucket plan, rebalancing plan, execution ledger, and a live monitoring dashboard.
+  still hold vested shares" all mean this skill. Also trigger when they ask what to buy with the
+  proceeds — "build me a diversified portfolio", "which funds and how much", "exact allocation
+  with index and fixed income" — the construction engine turns goal buckets into named securities
+  and weights. Produces a consequence-map chart + Word doc, goal-bucket plan, rebalancing plan
+  with a named-security target portfolio, execution ledger, and a live monitoring dashboard.
 ---
 
 # Portfolio Rebalancer — Concentration Diagnosis + Cross-Border Tax Execution
@@ -58,6 +61,7 @@ Keep §N inside SKILL.md and the reference files (they're useful there); strip t
 | `references/framework_principles.md` | Keep loaded throughout — it's the source of every "why". Condensed §1–§19. |
 | `references/tax_rates.md` | Before any tax number in Phase 3, 5, 6, or monitoring. |
 | `references/output_formats.md` | Before building each deliverable — field-by-field format for all five outputs. |
+| `references/portfolio_construction.md` | Before building the **reinvestment side** of Phase 5 (target portfolio) and the Phase 6 New Investments Tracker — the §C1–§C7 engine that turns buckets into named securities and weights. |
 | `references/pdf_passwords.md` | Only if the person explicitly asks for help opening a locked PDF. Otherwise ask them to unlock it first. |
 
 **Prices and market stats come from the sanctioned `WebFetch` / `WebSearch` tools** — there is no
@@ -439,6 +443,17 @@ which you must drive rather than look up:
   make it their call. Whatever they pick, keep the **US estate-tax note** live while any US-domiciled
   holding remains and the **PFIC note** live whenever the core is UCITS, and push the chosen route's
   setup (IBKR, LRS, wrapper) into the Phase 6 ledger as Setup rows.
+- **Target portfolio — run the construction engine, don't hand-wave "a global index."** Once the
+  geographic route is chosen, read `references/portfolio_construction.md` and run §C1 end-to-end:
+  currency-liability map → per-bucket asset mix (§C2) → equity sleeves with caps (core / quality
+  satellite / speculative) → fixed-interest **ladder matched to liability dates** → named
+  instruments from the §C3 menu → the emitted target table (Instrument | Ticker | Sleeve | Bucket |
+  Currency | Weight % | ₹ | Account/PAN, summing to 100) → funding by cheapest route. Run the §C5
+  sanity checks on the emitted table before presenting it. Any individual-stock name (satellite or
+  multibagger sleeve) must pass the full **§C4 checklist in writing** — thesis, margin of safety,
+  growth kickers, sizing, exit triggers — logged in the New Investments / Satellite tracker; a name
+  that fails any gate defaults to the index. Re-verify volatile facts (§C7: fund open/closed, TERs,
+  TCS) with `WebSearch` before naming any instrument in the deliverable.
 - **Sell order** — harvest losses first, then legacy/unrestricted lots, employer stock last through
   a 10b5-1 plan; highest-cost, LTCG-eligible lots first.
 - **Which lots to sell — minimise the gain, don't just sell in tranches.** Deciding *how many* to
