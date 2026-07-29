@@ -10,20 +10,41 @@ tax-per-share first (usually seasoned LTCG lots with high cost basis) and KEEP t
 high-gain lots. For a partial trim (reduce-to-cap) this genuinely lowers the tax; for a full exit
 it mainly sets the cross-financial-year sequencing.
 
-Tax per share of a lot = (current_price - vest_price) * FX * rate, where rate is the LTCG rate if
-the lot is held > 24 months (long-term for foreign shares), else the STCG slab rate.
+FX -- Rule 115 (read references/tax_rates.md "FX for the tax computation" before using this).
+The taxable gain is a RUPEE number. Each leg converts at the rate for the month-end PRECEDING
+that leg's date -- statutorily the SBI TT buying rate:
+
+    gain per share (INR) = current_price * sale_fx  -  vest_price * vest_fx
+
+Get both rates from scripts/fx_lookup.py, which does the month-shift and last-published-day
+resolution. NOTE: that helper serves bundled *RBI reference rates*, a close PROXY for SBI TTBR
+(off ~0.05-0.3%) -- so label any output "RBI reference rate (proxy for SBI TTBR), confirm with
+CA", never "SBI TTBR". This script only implements the METHOD; the SOURCE is the caller's to
+state.
+
+Because the basis is locked at the older (stronger-rupee) rate, INR depreciation over the holding
+period is itself taxable -- this typically runs 30-40% ABOVE the naive
+"(current - vest) * today's FX". Passing a single blended `fx` understates the tax materially, so
+supply `sale_fx` and a per-lot `vest_fx`. If `vest_fx` is omitted the script falls back to the
+single rate for that lot and marks it fx_approx=True -- treat any such figure as an estimate, not
+a tax number.
+
+Rate is the LTCG rate if the lot is held > 24 months (long-term for foreign shares), else the
+STCG slab rate.
 
 Input JSON (file arg or stdin):
   {
-    "fx": 94.6,
+    "fx": 94.6,                   # fallback only; used when sale_fx / vest_fx are absent
+    "sale_fx": 94.6,              # month-end rate BEFORE the sale month (fx_lookup.py)
     "current_price": 240.27,
     "as_of": "2026-07-13",
     "ltcg_rate": 0.1495,          # ~14.95% effective; confirm with CA
     "stcg_rate": 0.35,            # slab; route to lower-income PAN
     "sell_shares": 2387,          # how many to sell (e.g. reduce-to-cap excess, or full holding)
     "lots": [
-      {"id": "L1", "vest_date": "2020-08-15", "shares": 520, "vest_price": 155},
-      {"id": "L2", "vest_date": "2022-08-15", "shares": 473, "vest_price": 130}
+      # vest_fx = month-end rate BEFORE that lot's vest month (fx_lookup.py)
+      {"id": "L1", "vest_date": "2020-08-15", "shares": 520, "vest_price": 155, "vest_fx": 74.9},
+      {"id": "L2", "vest_date": "2022-08-15", "shares": 473, "vest_price": 130, "vest_fx": 79.5}
     ]
   }
 
@@ -56,19 +77,28 @@ def cr(x):
     return f"Rs {x/1e7:.2f} Cr" if abs(x) >= 1e7 else (f"Rs {x/1e5:.1f} L" if abs(x) >= 1e5 else f"Rs {x:,.0f}")
 
 
-def enrich(lots, cur, fx, as_of, ltcg, stcg):
+def enrich(lots, cur, fx, as_of, ltcg, stcg, sale_fx=None):
+    """Rule 115: each leg at its own preceding month-end rate. sale_fx/vest_fx default to `fx`
+    (single-rate fallback) and the lot is flagged fx_approx so callers never present it as
+    a tax figure."""
+    s_fx = sale_fx if sale_fx else fx
     out = []
     for lot in lots:
         vd = _d(lot["vest_date"])
         mo = _months(vd, as_of)
         is_lt = mo >= 24
-        gps = (cur - lot["vest_price"]) * fx           # gain per share (INR); can be negative
+        v_fx = lot.get("vest_fx")
+        approx = v_fx is None or sale_fx is None
+        v_fx = v_fx if v_fx else fx
+        # component-wise: rupee sale consideration minus rupee cost basis (can be negative)
+        gps = cur * s_fx - lot["vest_price"] * v_fx
         rate = ltcg if is_lt else stcg
         tps = max(gps, 0) * rate                        # tax per share (losses -> 0 tax, offset elsewhere)
         out.append({
             "id": lot.get("id", lot["vest_date"]),
             "vest_date": lot["vest_date"], "shares": lot["shares"],
             "vest_price": lot["vest_price"], "months_held": mo, "ltcg": is_lt,
+            "vest_fx": round(v_fx, 4), "sale_fx": round(s_fx, 4), "fx_approx": approx,
             "gain_per_share_inr": round(gps), "tax_per_share_inr": round(tps, 2),
             "ltcg_on": _add_months(vd, 24).isoformat(),   # date this lot becomes LTCG
         })
@@ -102,7 +132,7 @@ def main():
     fx, cur = cfg["fx"], cfg["current_price"]
     as_of = _d(cfg.get("as_of", dt.date.today().isoformat()))
     ltcg, stcg = cfg.get("ltcg_rate", 0.1495), cfg.get("stcg_rate", 0.35)
-    lots = enrich(cfg["lots"], cur, fx, as_of, ltcg, stcg)
+    lots = enrich(cfg["lots"], cur, fx, as_of, ltcg, stcg, cfg.get("sale_fx"))
     total_sh = sum(l["shares"] for l in lots)
     sell = min(cfg["sell_shares"], total_sh)
 
@@ -116,10 +146,24 @@ def main():
     stcg_selected = [p for p in opt_picks if not p["ltcg"]]
     ltcg_shares_available = sum(l["shares"] for l in lots if l["ltcg"])
     can_fill_from_ltcg = ltcg_shares_available >= sell - 1e-6
+    fx_approx_lots = [l["id"] for l in lots if l["fx_approx"]]
     result = {
         "sell_shares": round(sell, 2),
         "ltcg_shares_available": round(ltcg_shares_available, 2),
         "can_fill_target_from_ltcg_only": can_fill_from_ltcg,
+        # Rule 115 provenance -- callers MUST surface this.
+        # NOTE: caller must state WHICH rate source fed vest_fx/sale_fx (bundled RBI reference
+        # rates are a proxy for SBI TTBR -- see references/tax_rates.md). This field describes
+        # the METHOD only, never the source.
+        "fx_method": "component-wise (Rule 115: each leg at its own preceding month-end rate)"
+                     if not fx_approx_lots else "SINGLE-RATE FALLBACK -- estimate only, not a tax figure",
+        "fx_approx_lots": fx_approx_lots,
+        "fx_warning": (
+            "Lots {} lack vest_fx (and/or sale_fx is absent), so a single blended rate was used. "
+            "This UNDERSTATES the taxable gain -- under Rule 115 the rupee cost basis is locked at "
+            "the vest-month rate, so rupee depreciation is itself taxable (typically 30-40% "
+            "higher tax). Supply per-lot vest_fx + sale_fx before quoting any tax number."
+        ).format(", ".join(fx_approx_lots)) if fx_approx_lots else None,
         "optimal": {
             "lots": [{"id": p["id"], "vest_date": p["vest_date"], "shares_sold": p["shares_sold"],
                       "ltcg": p["ltcg"], "gain_inr": p["gain_inr"], "tax_inr": p["tax_inr"]}

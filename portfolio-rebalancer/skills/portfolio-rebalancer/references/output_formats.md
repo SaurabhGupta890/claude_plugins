@@ -71,8 +71,11 @@ lots are >24 months (LTCG). Then a table:
 | … one row per lot … | | | | | |
 | **TOTAL** | Σ | | Σ | Σ | Σ |
 
-"Tax cost" column = the India LTCG that lot would trigger if sold today (basis = vest price × FX
-at vest). Add a concentration line: "[STOCK] = X% of total investable savings; most planners cap
+"Tax cost" column = the India LTCG that lot would trigger if sold today. Compute it the Rule 115
+way — basis = vest price × **SBI TTBR of the month-end preceding that lot's vest**, proceeds =
+current price × **TTBR of the month-end preceding the sale** — so rupee depreciation is inside
+the gain (see `tax_rates.md` → "FX for the tax computation"). State the rates used and their
+month-end dates in the assumptions footnote. Add a concentration line: "[STOCK] = X% of total investable savings; most planners cap
 any single stock at 10%." No lot data → single approximate row from average basis, labelled.
 
 **Section 3 — Did holding pay off? (risk-adjusted)** (Heading 1). Intro on XIRR + a one-line
@@ -219,13 +222,16 @@ wrapper) as explicit Setup rows in the ledger.
   statement — upload it to pick the lowest-gain lots and see which to keep."* Never dress up
   average-basis numbers as lot-optimised.
 - **§ Target portfolio (named securities & weights):** the output of the construction engine
-  (`references/portfolio_construction.md`, run §C1 end-to-end). One table — Instrument | Ticker |
-  Sleeve | Bucket | Currency | Weight % | ₹ amount | Account/PAN — weights summing to 100,
-  followed by three one-line confirmations: equity total matches the Phase-4 target, INR share
-  matches the liability map, no cap breached after look-through. Satellite/multibagger names
-  appear here only with a tracker entry (thesis + exit triggers per §C4); otherwise the weight
-  goes to the index. Note under the table which facts were live-verified (fund open/closed, TER,
-  TCS) and on what date.
+  (`references/portfolio_construction.md`, run §C1 end-to-end). **Header line states the elected
+  equity sleeve option** (A — index only / B — index + satellite / C — index + satellite +
+  speculative, per the §C1 step-4 table the person was shown and asked). Then one table —
+  Instrument | Ticker | Sleeve | Bucket | Currency | Weight % | ₹ amount | Account/PAN — weights
+  summing to 100, followed by three one-line confirmations: equity total matches the Phase-4
+  target, INR share matches the liability map, no cap breached after look-through. Under Option A
+  the table has no satellite/speculative rows at all. Under B or C, satellite/multibagger names
+  appear only with a tracker entry (thesis + exit triggers per §C4); otherwise the weight goes to
+  the index. Note under the table which facts were live-verified (fund open/closed, TER, TCS) and
+  on what date.
 - **§ Reinvestment funding:** separate **one-off sale proceeds** (deploy into the person's chosen
   core, tax-efficiently, offshore where estate/PFIC rules favor it) from **recurring
   local-currency salary/SIPs** (the natural, no-FX way to build home-country exposure). Fund India
@@ -234,7 +240,13 @@ wrapper) as explicit Setup rows in the ledger.
 - **§ Compliance wrapper** (callout ⚠️, only if still employed): 10b5-1 plan required for employer
   stock; confirm insider tier with stock admin.
 - **§ FY tax ledger:** "already locked" table + "planned remainder" table; by PAN; across FYs;
-  state **$0 US** explicitly and the effective India rate assumed.
+  state **$0 US** explicitly and the effective India rate assumed. **Include an advance-tax
+  instalment schedule** (`tax_rates.md` → "Advance tax on the sell ladder"): map each planned
+  tranche to the instalment it falls into (15 Jun 15% / 15 Sep 45% / 15 Dec 75% / 15 Mar 100%),
+  show the rupee amount due per date per PAN, and state the capital-gains proviso — a gain arising
+  after an instalment date is covered by paying in the **remaining** instalments (or by 31 Mar if
+  none remain), so no §234C interest applies to that shortfall. Flag the **Q4 trap**: a gain
+  realised after 15 Mar still needs payment **by 31 Mar** to stay inside the §234B 90% test.
 - **§ Price ladder + triggers:** baseline (calendar, non-negotiable) + upside accelerators
   (sell more at higher prices) + downside accelerator (speed up below a floor). (§7, §8)
 - **§ One-page checklist:** one-line action items.
@@ -256,7 +268,14 @@ Columns for every phase table:
 | # | Type | Action (one-liner) | ~Amount | Tax / note | Status |
 |---|---|---|---|---|---|
 
-- **Type** ∈ {Sell, Harvest, Reinvest, Setup, Admin, Cash-flow, Hold, Guardrail, Review}.
+- **Type** ∈ {Sell, Harvest, Reinvest, Setup, Admin, Cash-flow, Hold, Guardrail, Review, **Tax**}.
+- **Advance-tax rows (`Tax`) are mandatory whenever a tranche realises a gain** — see
+  `references/tax_rates.md` → "Advance tax on the sell ladder". One row per instalment date per
+  PAN (15 Jun / 15 Sep / 15 Dec / 15 Mar, or "before 31 Mar" for a post-15-Mar gain), carrying the
+  amount due and which tranches it covers, e.g. *"Advance tax instalment — 15 Dec, PAN A, ~₹6.2L,
+  covers T2+T3 gains, Challan 280."* Never fold the payment into the sell row: it's a separate
+  dated action with its own deadline and its own interest consequence if missed (§234C 1%/month;
+  §234B if under 90% by FY-end).
 - **India rows prefixed I1, I2…** interleaved into the right phase (distressed-name loss harvest,
   REIT/InvIT buys, FD ladder, Gold ETF, index SIPs, scheme consolidation). Add an MF
   **Regular→Direct switch** row *only if the data confirms Regular plans* — don't template that
@@ -275,6 +294,10 @@ disclaimer.
 ---
 
 ## 5. New Investments Tracker (.md) — Phase 6
+
+**Only produce individual-name entries if the person elected Option B or C at the §C1 step-4
+equity sleeve gate.** Under Option A the tracker is just the core-fund purchases (no per-name
+entries, no §C4 checklist) — say so in the header rather than omitting the file.
 
 Reinvestment side. Header: scope (core quality single-names inside the cap, held for LTCG,
 reviewed at earnings) and that satellite/multibagger names are tracked separately. Then per
@@ -303,7 +326,9 @@ disclaimer.
 - **Concentration** — household allocation donut; single-name cap-breach flags (red if >cap);
   sector-exposure bar vs the 20% line.
 - **Ledger status** — Phase 0/1/2 done/pending counts (progress bars).
-- **Tax this FY** — accrued vs planned; distance to the next surcharge tier.
+- **Tax this FY** — accrued vs planned; distance to the next surcharge tier; **next advance-tax
+  instalment date and amount due per PAN** (15 Jun / 15 Sep / 15 Dec / 15 Mar), with a warning
+  state from 1 March if realised gains aren't yet covered before the 31 March cutoff.
 - **Goal buckets** — Survival / Goal / Endowment current vs target.
 - **Footer** — last-updated date + data sources. On load it may refresh prices via a connected
   market/price tool (or show last saved values). No account linking.

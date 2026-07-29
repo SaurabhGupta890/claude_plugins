@@ -77,6 +77,12 @@ Bundled resources:
   (FIFO), flags any short-term lot and what deferring past 24 months saves, and says whether the
   target is reachable from long-term lots alone. **Only run it when real lot data exists** (Phase 5
   detail below). Never hand-pick lots.
+- `scripts/fx_lookup.py` — **Rule 115 FX resolver.** Give it a transaction date; it returns the
+  applicable **preceding month-end** rate from the bundled `references/rbi_ref_rates/` dataset
+  (USD/GBP/EUR/JPY), resolved to the last *published* trading day of that month. Use it for every
+  vest leg and every sale leg before quoting any rupee tax figure. Outside its coverage it returns
+  `found: false` and names the month it needs — look that up live rather than approximating.
+  Its output is an **RBI reference rate, a proxy for SBI TTBR** — label it so.
 - `assets/consequence_chart_template.svg` — the single inline chart for Phase 3 (see Output A).
 
 ## Scope guard — who this is NOT for (check in Phase 1, stop if triggered)
@@ -442,15 +448,28 @@ which you must drive rather than look up:
   setup (IBKR, LRS, wrapper) into the Phase 6 ledger as Setup rows.
 - **Target portfolio — run the construction engine, don't hand-wave "a global index."** Once the
   geographic route is chosen, read `references/portfolio_construction.md` and run §C1 end-to-end:
-  currency-liability map → per-bucket asset mix (§C2) → equity sleeves with caps (core / quality
-  satellite / speculative) → fixed-interest **ladder matched to liability dates** → named
-  instruments from the §C3 menu → the emitted target table (Instrument | Ticker | Sleeve | Bucket |
-  Currency | Weight % | ₹ | Account/PAN, summing to 100) → funding by cheapest route. Run the §C5
-  sanity checks on the emitted table before presenting it. Any individual-stock name (satellite or
-  multibagger sleeve) must pass the full **§C4 checklist in writing** — thesis, margin of safety,
-  growth kickers, sizing, exit triggers — logged in the New Investments / Satellite tracker; a name
-  that fails any gate defaults to the index. Re-verify volatile facts (§C7: fund open/closed, TERs,
-  TCS) with `WebSearch` before naming any instrument in the deliverable.
+  currency-liability map → per-bucket asset mix (§C2) → **equity sleeve election (ASK, don't
+  default — see below)** → equity sleeves with caps per the elected option → fixed-interest
+  **ladder matched to liability dates** → named instruments from the §C3 menu → the emitted target
+  table (Instrument | Ticker | Sleeve | Bucket | Currency | Weight % | ₹ | Account/PAN, summing to
+  100) → funding by cheapest route. Run the §C5 sanity checks on the emitted table before
+  presenting it.
+- **Equity sleeve election — three options, ASK before building the target portfolio.** Before
+  any satellite or speculative names are considered, present the §C1 step-4 table: **(A) index
+  only**, **(B) index + quality satellite**, **(C) index + satellite + speculative
+  (multibagger)** — with what each means and its effort/risk. Get an explicit choice; never infer
+  it from goal size or risk tolerance. This must happen **before** the New Investments Tracker and
+  Execution Ledger are built (Phase 6), since it decides whether those documents carry any
+  individual-stock rows at all. If **A**, skip §C4 and the Satellite/Multibagger tracker entirely
+  — the whole equity sleeve is the index core. If **B** or **C**, ask whether they have specific
+  companies in mind or want to source a sector/theme (e.g. "semiconductors," "Indian private
+  banks") — **never scan the whole market**; read `references/portfolio_construction.md` §C4
+  "Candidate sourcing" for the shortlist process (3–6 names, ranked, gated, presented — not a
+  silently-picked winner). Any individual-stock name, named directly or sourced from a theme,
+  must pass the full **§C4 checklist in writing** — thesis, margin of safety, growth kickers,
+  sizing, exit triggers — logged in the New Investments / Satellite tracker; a name that fails
+  any gate defaults to the index. Re-verify volatile facts (§C7: fund open/closed, TERs, TCS) with
+  `WebSearch` before naming any instrument in the deliverable.
 - **Sell order** — harvest losses first, then legacy/unrestricted lots, employer stock last through
   a 10b5-1 plan; highest-cost, LTCG-eligible lots first.
 - **Which lots to sell — minimise the gain, don't just sell in tranches.** Deciding *how many* to
@@ -470,6 +489,29 @@ which you must drive rather than look up:
     upload your broker statement and I'll run specific-lot optimisation, which usually trims the tax
     on the early tranches and tells you which lots to keep."* List it in the "personalized version
     includes" box too. Never present average-basis tranche tax as if it were lot-optimised.
+- **FX is a tax input, not a display detail (Rule 115).** The taxable gain is a rupee figure:
+  each leg converts at the **SBI TT buying rate of the month-end preceding that leg's date** —
+  cost at the vest-month rate (already fixed when the perquisite was taxed), proceeds at the
+  sale-month rate. Rupee depreciation therefore sits *inside* the taxable gain and typically makes
+  it **30–40% larger** than "dollar gain × today's FX." Get the month-end rates from
+  **`scripts/fx_lookup.py`** (queries the bundled `references/rbi_ref_rates/` dataset and does the
+  Rule 115 month-shift + last-published-day resolution for you); where it returns `found: false`
+  — typically the sale leg of a current-FY trade — look that one up with `WebSearch`/`WebFetch`
+  and **never carry forward the last available rate**. These are **RBI reference rates, a proxy
+  for SBI TTBR** — label them that way in every output and add the confirm-with-CA note; never
+  caption them "SBI TTBR". Pass `sale_fx` plus a per-lot `vest_fx` to `scripts/lot_optimizer.py`,
+  and state every rate with its month-end date. If those rates are missing the script returns
+  `fx_method: SINGLE-RATE FALLBACK` with a warning — **relay that as an estimate and never present
+  it as a tax number.** Resolve FX *before* sizing tranches to a surcharge threshold, since every
+  rupee figure downstream moves with it. Detail in `references/tax_rates.md` → "FX for the tax
+  computation."
+- **Advance tax — the sell ladder creates payment dates, not just a filing.** Read
+  `references/tax_rates.md` → "Advance tax on the sell ladder" and map every planned tranche to
+  its instalment (15 Jun 15% / 15 Sep 45% / 15 Dec 75% / 15 Mar 100%), per PAN. State the
+  capital-gains proviso (a gain arising after an instalment is covered by the remaining ones, or
+  by 31 Mar — no §234C interest on that shortfall) so the person doesn't over-pay early out of
+  fear, and flag the **Q4 trap** (a post-15-Mar gain still needs payment by 31 Mar for the §234B
+  90% test). These become dated `Tax` rows in the Phase 6 ledger.
 - **Compliance** — if a household member still works at the concentrated company, their employer-
   stock sales need a pre-committed **10b5-1 plan**; flag it hard. Ex-employees need none.
 - Close every tax output with the CA disclaimer, and state **$0 US (NRA)** explicitly — it's the
@@ -537,6 +579,11 @@ linking.** Six checks across *every* position in the ledger (not just the concen
    pre-committed triggers in the ledger; surface which fired and which tranche should execute now.
 3. **Tax headroom** — sum realized LTCG/STCG across all ✅ rows this India FY; show remaining
    headroom before the next surcharge tier (§18); prompt to slow down or accelerate.
+3b. **Advance-tax instalment due** — if an instalment date (15 Jun / 15 Sep / 15 Dec / 15 Mar) is
+   within the next 30 days, surface the amount due per PAN for gains realised so far, per
+   `references/tax_rates.md` → "Advance tax on the sell ladder". From **1 March**, also flag any
+   realised gain not yet covered — payment must land **by 31 March** to stay inside the §234B 90%
+   test. A missed instalment is 1%/month, so this check earns its place.
 4. **Holding-period milestones** — flag any lot crossing the 24-month LTCG line in the next
    30–60 days, across every name.
 5. **Overdue items** — flag ◻ rows whose planned window has passed; count by phase.
@@ -559,7 +606,10 @@ executing."*
 **You surface the need but never execute** (these are the person's to do): any actual trade or
 order; setting up a 10b5-1 plan; turning off DRIP in the brokerage; ITR filing and Schedule FA
 disclosure; opening an IBKR account for UCITS access; employer-stock compliance clearance. You
-are decision-support and a scribe — you never place a trade or move money.
+are decision-support and a scribe — you never place a trade or move money. **This applies to any
+connected brokerage or market-data connector too:** only ever call its read-only lookup tools
+(quotes, company/theme details) — never an order-placing tool or anything that touches the
+person's actual positions.
 
 ---
 

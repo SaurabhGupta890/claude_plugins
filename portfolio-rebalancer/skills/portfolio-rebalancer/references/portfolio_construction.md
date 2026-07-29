@@ -40,23 +40,41 @@ been beaten on cost, substitute and say so.
 2. **Asset classes per bucket** from the §C2 matrix — each bucket gets its own mix; never apply
    one blended mix to the whole corpus.
 3. **Aggregate** the bucket mixes into one household target table (asset class × currency).
-4. **Split equity into sleeves**, with hard caps:
-   - **Core (index)** — ≥ 70% of total equity. Owns the market; carries the mega-caps.
-   - **Quality satellite** — ≤ 20% of equity. Individual names that pass the **full §C4
-     checklist**; each ≤ 8% of household (employer ≤ 5%), sector ≤ 20% (§5, §11).
-   - **Speculative / multibagger** — ≤ 10% of equity, each name ≤ 2% of household, carved only
-     from Endowment. Same §C4 gates plus the multibagger profile.
-   - **Look-through applies** (§5): direct + index exposure is the real position. Don't buy a
-     mega-cap satellite the core already owns 4% of.
-5. **Build fixed interest as a liability-matching ladder**, not a yield hunt: match instrument
+4. **Equity sleeve election — ASK, don't default.** Before splitting equity into sleeves, show
+   the person this table and get an **explicit choice**. Never infer it from goal size, risk
+   tolerance, or the fact that a concentrated position is being unwound — those decide *how
+   much* equity, not *how* it's structured:
+
+   | Option | Sleeves | What it means | Effort & risk |
+   |---|---|---|---|
+   | **A — Index only** | Core only | 100% of the equity sleeve sits in the diversified index core; no individual stock-picking | Lowest effort, no single-name risk beyond the index, matches the market |
+   | **B — Index + quality satellite** | Core + Quality satellite (≤20% of equity) | A capped sleeve of individual names that pass the full §C4 quality checklist (moat, balance sheet, margin of safety); reviewed at earnings | Moderate effort; adds single-name risk, capped at 8%/name (5% employer) |
+   | **C — Index + satellite + speculative (multibagger)** | Core + Quality satellite (≤20%) + Speculative (≤10%, carved only from Endowment) | Adds a small, capped sleeve for high-conviction, high-uncertainty bets, ≤2%/name; expect most to fail | Highest effort and risk; needs active monitoring and a written exit rule per name |
+
+   Lean towards recommending **A** for anyone who says they don't want to pick stocks or won't
+   review positions at earnings — a satellite sleeve nobody tends is worse than no sleeve. Only
+   build B or C for someone who actively wants an individual-name sleeve. Log the choice; it
+   decides which of the next step's branches runs and whether §C4 is invoked at all.
+5. **Split equity into sleeves per the elected option**, with hard caps:
+   - **Option A:** Core = 100% of equity. No quality-satellite or speculative rows in the target
+     table. Skip §C4 entirely — there are no individual names to gate.
+   - **Option B:** Core ≥ 80% of equity. Quality satellite ≤ 20% of equity — individual names
+     that pass the **full §C4 checklist (Gates 1–6)**; each ≤ 8% of household (employer ≤ 5%),
+     sector ≤ 20% (§5, §11). No speculative sleeve.
+   - **Option C:** Core ≥ 70% of equity. Quality satellite ≤ 20% of equity (as Option B).
+     Speculative / multibagger ≤ 10% of equity, each name ≤ 2% of household, carved only from
+     Endowment — Gates 1–6 plus the multibagger profile.
+   - **Look-through applies in every option** (§5): direct + index exposure is the real
+     position. Don't buy a satellite name the core already owns 4% of.
+6. **Build fixed interest as a liability-matching ladder**, not a yield hunt: match instrument
    maturity/duration to the liability date; **sovereign/AAA only** for Survival and Goal money
    (credit risk on the safety bucket is uncompensated — §2); take equity risk in equities, not in
    credit.
-6. **Select instruments** from the §C3 menu, filtered by account, currency, and funding route.
-7. **Emit the target table** — Instrument | Ticker | Sleeve | Bucket | Currency | Weight % |
-   ₹ amount | Account/PAN — weights sum to 100. This is the format the Rebalancing Plan and the
-   New Investments Tracker consume.
-8. **Fund it by the cheapest route** (§4, §6): US sale proceeds stay offshore → UCITS core on
+7. **Select instruments** from the §C3 menu, filtered by account, currency, and funding route.
+8. **Emit the target table** — Instrument | Ticker | Sleeve | Bucket | Currency | Weight % |
+   ₹ amount | Account/PAN — weights sum to 100. Header states which equity option (A/B/C) was
+   elected. This is the format the Rebalancing Plan and the New Investments Tracker consume.
+9. **Fund it by the cheapest route** (§4, §6): US sale proceeds stay offshore → UCITS core on
    IBKR (no LRS, no TCS, no US estate exposure). INR income → onshore SIPs (the natural, no-FX
    way to build the INR share). Fresh LRS only if offshore proceeds are insufficient — flag
    **20% TCS above ₹10L/PAN/FY for investments** (adjustable against tax at ITR, but it's a
@@ -142,6 +160,61 @@ its thesis and exit triggers.
 
 ## §C4 — Security selection checklist (Quality satellite + Speculative sleeves)
 
+**Only runs if §C1 step 4 elected Option B or C.** Under Option A there is no individual-name
+sleeve to gate — skip this section entirely and put the full equity allocation in the index core.
+
+### Candidate sourcing (before Gate 1 runs on anything)
+
+There is no bundled stock screener — `WebSearch`/`WebFetch` can research **one named company**
+well; they cannot reliably scan thousands of tickers for moat, ROCE, debt, and valuation. Never
+attempt a whole-market scan or silently invent a "top picks" list. Source candidates narrowly,
+by one of two paths:
+
+- **The person names a specific company.** Go straight to Gate 1 with that name — no sourcing
+  step needed.
+- **The person names a sector or theme instead** (e.g. "semiconductors," "Indian private banks,"
+  "AI infrastructure") — build a **short list, not a scan**:
+  1. `WebSearch` for that sector/theme's established leaders (sector ETF holdings pages, index
+     provider fact sheets, or recent analyst sector roundups are better sources than blogs or
+     promotional content) and take the top **3–6 by market cap or index weight** — sufficiently
+     liquid, covered names, not obscure micro-caps surfaced from a single low-quality source.
+  2. Run **Gates 1–6** (plus the multibagger profile, if sourcing for the Speculative sleeve) on
+     every name in the short list — do not pre-select a "winner" before gating; let the gates
+     decide.
+  3. Present the **shortlist as a ranked table** (name, which gates passed/failed, one-line
+     verdict) and let the person pick from the names that passed. Names that failed stay in the
+     table with the reason, so the person sees the discipline, not just a winner.
+  4. **Cap the shortlist at 6.** Diligence on 4–6 names in writing beats a shallow pass over
+     twenty; if the theme is broad enough to need more, ask the person to narrow it first.
+- **If asked for something broader than a sector** ("give me some growth ideas," "what should I
+  buy") **with no theme at all** — do not invent one. Ask the person to name a sector, theme, or
+  specific company first. An unrequested, unbounded search is exactly the "whole-market scan"
+  this section rules out.
+
+**Fundamentals data-quality note:** Gates 2–5 need real financial-statement figures (ROCE, net
+debt/EBITDA, promoter pledge, owner earnings). `WebSearch` summaries of financials can be stale,
+approximate, or wrong.
+
+For **US-listed** candidates, prefer **SEC EDGAR** (`data.sec.gov`) — official, no account or API
+key, and every value carries its form (10-K/10-Q), fiscal period, and filing date, which is
+exactly the provenance a gate verdict needs. Two practical constraints (both verified):
+
+- It serves **raw XBRL concepts, not ratios.** There is no ROCE or net-debt/EBITDA field — fetch
+  the component tags (`Assets`, `Liabilities`, `OperatingIncomeLoss`, `StockholdersEquity`, …)
+  and compute the ratio yourself, showing the inputs.
+- **Responses are very large.** A single `companyconcept` call returns the full history back to
+  ~2009 for that tag. Do not read several of these into context across a 6-name shortlist —
+  fetch per-concept and take only the latest periods, or pull `companyfacts` and parse it in the
+  sandbox with a script rather than reading it inline.
+
+Endpoint shape: `https://data.sec.gov/api/xbrl/companyconcept/CIK{10-digit-zero-padded}/us-gaap/{Tag}.json`.
+There is **no EDGAR equivalent for India-listed names** — those fall back to company filings/
+annual reports via `WebFetch`, with the same sourcing discipline.
+
+Whatever the source, state it and its as-of date for any figure that drives a gate verdict; if a
+number can't be found with reasonable confidence, say so explicitly rather than estimating it
+silently — an unverifiable Gate 2–5 input should fail that gate, not pass on a guess.
+
 This embeds the value-investing canon (Graham, Buffett, Munger, Fisher, Lynch) as **gates, not
 vibes**. A name must pass **every gate in its tier**, in writing, in the tracker. Any gate fails →
 **the index gets the money.** That default is the margin of safety in process form.
@@ -194,8 +267,9 @@ scoreboard gets said out loud.
 ## §C5 — Worked template (illustrative shape, engine recalculates every time)
 
 Example: ₹10 Cr household, salary covers spending, no dated <5y goal, drawdown tolerance 35% →
-equity ≈ 70%, INR-liability share ≈ 40%. **Never copy these weights — rerun §C1 on the actual
-buckets.** Weights are of household total:
+equity ≈ 70%, INR-liability share ≈ 40%, and the person **elected Option C** (index + satellite +
+speculative) at the §C1 step-4 gate. **Never copy these weights — rerun §C1 on the actual buckets
+and the actual elected option.** Weights are of household total:
 
 | Sleeve | Instrument (example) | Currency | Weight |
 |---|---|---|---|
@@ -204,10 +278,14 @@ buckets.** Weights are of household total:
 | Quality satellite | 2–4 names passing §C4 | mixed | 10% |
 | Speculative / multibagger | ≤ 3 names, ≤2% each | mixed | 4% |
 | Ex-employer stock retained | AMZN etc. at the cap | USD | 5% |
-| INR ladder | Target-maturity gilts + FD ladder + PPF | INR | 17% |
+| INR ladder | Target-maturity gilts + FD ladder | INR | 17% |
 | USD short duration | SGOV / T-bill ladder | USD | 5% |
 | Gold | GOLDBEES | INR | 3% |
 | REIT/InvIT | Embassy / IndiGrid | INR | 4% |
+
+**If Option A had been elected instead:** the Quality satellite (10%) and Speculative (4%) rows
+disappear and their 14% folds into Global/India core. **If Option B:** only the Speculative (4%)
+row disappears and folds into the core.
 
 Sanity checks the engine must run on any emitted table: weights sum to 100; equity (incl.
 real assets) matches the Phase-4 equity target ±5pp; INR share matches the liability map ±5pp;
@@ -225,7 +303,9 @@ triggers; every ladder rung has a maturity ≤ its liability date.
   the exit tax (§6 — and don't migrate appreciated holdings just for a cheaper wrapper).
 - Ladder roll: as a rung matures, roll to the far end unless a liability consumes it.
 - Re-run §C1 (not just drift bands) when life changes: settling-country decision, new dated goal,
-  income stop, RNOR/residency change.
+  income stop, RNOR/residency change, or the person wants to change their equity sleeve election
+  (e.g. drop from Option C to Option A — wind down the speculative sleeve into the core rather
+  than freezing it).
 
 ## §C7 — Verify live before naming in output (never trust this file's snapshot)
 

@@ -74,6 +74,79 @@ India LTCG @ 14.95%   ≈ ₹14.1 lakh  (~$14,950)
 US tax                =  $0  (NRA)
 ```
 
+*This example converts a dollar gain at one rate for illustration only. The actual taxable gain
+is computed in rupees under Rule 115 — see below, it is usually **larger**.*
+
+---
+
+## FX for the tax computation — Rule 115 and the SBI TT buying rate
+
+**The taxable gain is a rupee number, not a dollar number converted at today's rate.** Rule 115 of
+the Income-tax Rules requires conversion at the **State Bank of India telegraphic-transfer buying
+rate (TTBR)**, and for **capital gains** the specified date is the **last day of the month
+immediately preceding the month of transfer**. A sale on 25 July uses the **30 June** TTBR — not
+the trade-date spot rate, not a broker's rate, not an average.
+
+**Two legs, two dates (this is where the money is).** The dominant practice for foreign shares —
+and the one consistent with how the RSU perquisite was already taxed — converts each leg at its
+own month-end TTBR:
+
+- **Cost of acquisition** = vest/purchase FMV × TTBR of the month-end **preceding the vest**. For
+  RSUs this is the same rupee figure the employer already used to compute the perquisite, so the
+  basis is *already fixed in INR* — it does not get re-translated at today's rate.
+- **Sale consideration** = sale price × TTBR of the month-end **preceding the sale**.
+- **Gain = rupee sale − rupee cost.**
+
+**Consequence: rupee depreciation is itself taxable.** Because the basis is locked at the old,
+stronger rupee rate, INR depreciation over the holding period lands inside the taxable gain. For a
+lot vested when USD/INR was ~74 and sold near ~95, the rupee gain runs **30–40% higher** than
+"dollar gain × today's FX." **Never quote a dollar gain converted at a single current rate as if
+it were the taxable figure** — it materially understates the tax and the person will be short at
+the advance-tax date.
+
+*(A minority "literal" reading converts the net dollar gain once, at the sale-month rate, ignoring
+currency movement — it produces a lower number. Flag that the component-wise method above is the
+common practice and what the perquisite basis implies, and leave the final call to the CA. Say
+which method any figure used.)*
+
+**Sourcing the rates — bundled data first, live lookup for the gap.**
+
+A dataset of **daily RBI reference rates** (USD/GBP/EUR/JPY) ships with this skill at
+`references/rbi_ref_rates/`, with `scripts/fx_lookup.py` to query it. The script does the Rule 115
+month-shift for you: give it the transaction date, it returns the **preceding** month-end rate,
+resolved to the **last published trading day** of that month (RBI skips weekends/holidays — e.g.
+December 2020 resolves to the 29th, not the 31st). Never construct a calendar month-end yourself.
+
+```
+python3 scripts/fx_lookup.py --date 2020-08-15            # vest-leg rate
+python3 scripts/fx_lookup.py --dates 2020-08-15,2026-01-20 --json
+python3 scripts/fx_lookup.py --coverage                   # what the bundled data spans
+```
+
+**These are RBI reference rates, NOT SBI TTBR — label them honestly.** The RBI reference rate is a
+mid-market benchmark; a TT *buying* rate sits slightly below it (the bank's spread), so figures
+derived from this dataset are a **close proxy, off by roughly 0.05–0.3% of the gain**. That's fine
+for planning, sizing tranches, and comparing options. It is **not** the statutory number. Any
+output using it must say **"RBI reference rate (proxy for SBI TTBR) — confirm the exact TTBR with
+your CA before filing"**, and must never be captioned "SBI TTBR".
+
+**Coverage is finite — outside it, look up live and say so.** The bundled data spans a fixed
+range (run `--coverage` to see it; do not assume it extends to today). For any month-end it
+doesn't hold — typically the **sale leg** of a current-FY trade — the script returns
+`found: false` with the month it needs. Then look that rate up with `WebSearch`/`WebFetch` and
+pass it in explicitly. **Never carry forward the last available rate**; FX moves materially and a
+stale rate silently mis-states the gain. When a plan mixes both sources, mark per rate which came
+from the bundled dataset and which from a live lookup.
+
+Whatever the source, **state each rate with its month-end date** in the output. Do not
+interpolate, do not substitute a spot rate, and do not carry one rate across lots vested in
+different months. Schedule FA reporting uses its own prescribed rates — don't reuse the
+capital-gains rate there without checking.
+
+**Every derived rupee figure inherits this.** Lot-level tax, tranche tax, surcharge-tier
+placement, and the advance-tax instalments below all move when the FX treatment changes — so
+resolve the FX method *before* sizing tranches to a surcharge threshold.
+
 ---
 
 ## The levers that shape the trade (not whether, but when/how/where)
@@ -96,6 +169,55 @@ US tax                =  $0  (NRA)
 5. **Sell RSUs at/near vest (§12).** A freshly vested lot has almost no capital gain (basis = vest
    price, already taxed as salary/perquisite at slab). Selling at vest costs almost nothing in
    capital-gains tax. Waiting "to save tax" inverts this — the gain, and the tax, only build.
+
+---
+
+## Advance tax on the sell ladder (the timing layer most people miss)
+
+Capital-gains tax isn't due at ITR filing — it's due in **quarterly advance-tax instalments**
+during the FY the gain is realised. A large sell ladder creates real payment dates, and the
+ledger must carry them or the person gets an interest bill they never saw coming.
+
+**Instalment schedule** (cumulative % of the FY's total tax liability):
+
+| Due date | Cumulative % due |
+|---|---|
+| 15 Jun | 15% |
+| 15 Sep | 45% |
+| 15 Dec | 75% |
+| 15 Mar | 100% |
+
+**The capital-gains proviso — this is the key relief, state it plainly.** Capital gains can't be
+estimated before they happen, so the §234C shortfall is **ignored** for a gain that arose *after*
+an instalment date, **provided** the full tax on that gain is paid in the **remaining instalments
+due after the sale**, or — if no instalment remains — **before 31 March** of that FY. So a sale in
+February doesn't retroactively breach the June/September/December instalments; it must be covered
+by the 15 March instalment (or by 31 March if the gain arose after 15 March).
+
+**Interest if you miss it:**
+- **§234C** (instalment shortfall): 1% per month, 3 months per missed instalment; 1 month for the
+  15 March instalment.
+- **§234B** (under-payment overall): 1% per month from 1 April of the following FY until paid,
+  triggered if **less than 90%** of total tax liability was paid by FY-end. **A large Q4 gain that
+  is not paid by 31 March exposes the person to 234B even where 234C is relieved** — the proviso
+  covers instalment timing, not the year-end 90% test.
+
+**What the plugin must do with this:**
+1. **Map each planned sell tranche to the instalment it falls into** — for each tranche, state the
+   realised gain, the tax on it, and the **date it must be paid by** (the next instalment due date
+   after the sale, or 31 March if none remains).
+2. **Add advance-tax payment rows to the execution ledger**, per PAN, as their own `Tax` rows —
+   dated, with amounts — not folded into the sell row. These are actions with deadlines, exactly
+   like the trades.
+3. **Flag the Q4 trap:** gains realised after 15 March still need payment **by 31 March** to stay
+   inside the 90% test. Selling on 28 March leaves days, not months.
+4. **Re-total when the ladder shifts.** If a tranche moves across an instalment boundary or FYs,
+   recompute the affected instalments — this is a live schedule, not a one-time table.
+5. Payments go via **Challan 280** (self-assessment/advance tax) per PAN. Household splits mean
+   **separate instalment tracks per PAN** — never one blended number.
+6. Always close with the CA line: instalment sizing depends on the person's *total* FY income
+   (salary, interest, other gains), not just this ladder — **confirm the amounts with the CA
+   before each payment date.**
 
 ---
 
