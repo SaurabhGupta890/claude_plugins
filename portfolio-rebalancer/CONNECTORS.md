@@ -18,6 +18,22 @@ the user what the missing piece would have added.
 | **Cowork artifact tools** | Saves the persistent HTML dashboard (`create_artifact` / `update_artifact`). | Phase 7 dashboard | Built into Cowork |
 | **Scheduled tasks** | Registers the weekly plan-integrity scan (`create_scheduled_task`). | Phase 7 monitoring | Built into Cowork |
 
+## Connectors this plugin deliberately does NOT use
+
+**Brokerage and market-data connectors (IBKR, or any other) are out of scope — never called, not
+even read-only.** Even if one is connected in the user's session, this plugin must not use it for
+quotes, positions, balances, or sector/theme lookups. Three reasons:
+
+- Those connectors authenticate against a **real funded account**; most users of this plugin won't
+  have one, so any path built on it is untested for them.
+- Their tool surface includes **order placement** — that should not be within this plugin's reach
+  at all, given it advises on selling concentrated positions.
+- The journey is designed to work from **uploaded documents + WebFetch/WebSearch**, so nothing is
+  gained by linking an account.
+
+If live prices are needed, use WebFetch/WebSearch (below). FX month-end rates come from the
+bundled dataset via `scripts/fx_lookup.py`.
+
 ## Prices and market stats (WebFetch / WebSearch — no bundled feed)
 
 There is **no bundled price-fetching script**. Earlier versions shipped a Stooq client; it was
@@ -42,8 +58,10 @@ drag files straight into the chat.
 ## Cowork artifact tools
 
 `create_artifact` saves the Phase 7 dashboard as a self-contained HTML page that persists
-across sessions and can refresh prices on open via a connected market/price tool (or show the last
-saved values). `update_artifact` refreshes it when the ledger changes.
+across sessions and renders from the **last saved ledger values**, with their as-of date shown.
+It is deliberately **not** wired to a market/price connector — no `mcp_tools`, no `callMcpTool`
+for quotes. Price refreshes happen in the weekly monitoring job via WebFetch/WebSearch.
+`update_artifact` refreshes it when the ledger changes.
 
 ## Scheduled tasks
 

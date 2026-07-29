@@ -561,8 +561,10 @@ artifact (HTML) with:
 - **Goal-bucket progress** — Survival / Goal / Endowment sizing vs target.
 - **Last-updated date + data sources.**
 
-Build it with `mcp__cowork__create_artifact`; it can pull fresh prices on open via the artifact's
-`callMcpTool` against a connected market/price tool, or fall back to the last saved values. If
+Build it with `mcp__cowork__create_artifact`. **Do not wire the artifact to a brokerage or
+market-data connector** — no `mcp_tools`, no `callMcpTool` for quotes. The dashboard renders from
+the **last saved values in the ledger**, with its as-of date shown; prices are refreshed by the
+weekly job via `WebFetch`/`WebSearch`, not by the page calling an account-linked connector. If
 artifact tools are unavailable, deliver a standalone HTML file to the workspace instead.
 
 ## Offer the weekly monitoring task
@@ -606,10 +608,17 @@ executing."*
 **You surface the need but never execute** (these are the person's to do): any actual trade or
 order; setting up a 10b5-1 plan; turning off DRIP in the brokerage; ITR filing and Schedule FA
 disclosure; opening an IBKR account for UCITS access; employer-stock compliance clearance. You
-are decision-support and a scribe — you never place a trade or move money. **This applies to any
-connected brokerage or market-data connector too:** only ever call its read-only lookup tools
-(quotes, company/theme details) — never an order-placing tool or anything that touches the
-person's actual positions.
+are decision-support and a scribe — you never place a trade or move money.
+
+**Never call a brokerage or market-data connector at all — not even read-only.** If an IBKR (or
+any broker/market-data) connector happens to be connected in the person's session, **do not use
+it**: not for quotes, not for positions, not for sector/theme lookups, not for account balances.
+This plugin is deliberately account-free — every price and risk statistic comes from
+`WebFetch`/`WebSearch`, and every holding comes from documents the person uploads. Reasons this
+line is absolute: those connectors are tied to a real funded account, most users won't have one
+(so anything built on it is untested for them), and a tool surface that includes order placement
+should not be in this plugin's reach at all. If you find yourself wanting live quotes, use
+`WebFetch`/`WebSearch`.
 
 ---
 

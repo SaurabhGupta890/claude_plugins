@@ -330,8 +330,10 @@ disclaimer.
   instalment date and amount due per PAN** (15 Jun / 15 Sep / 15 Dec / 15 Mar), with a warning
   state from 1 March if realised gains aren't yet covered before the 31 March cutoff.
 - **Goal buckets** — Survival / Goal / Endowment current vs target.
-- **Footer** — last-updated date + data sources. On load it may refresh prices via a connected
-  market/price tool (or show last saved values). No account linking.
+- **Footer** — last-updated date + data sources. **No account linking and no connector calls:**
+  the page renders from the last saved ledger values with their as-of date. Do not give the
+  artifact `mcp_tools` or have it `callMcpTool` a brokerage/market-data connector for quotes —
+  price refreshes happen in the weekly job via `WebFetch`/`WebSearch`.
 
 **Weekly scheduled task (`mcp__scheduled-tasks__create_scheduled_task`, default Mon 8am):** a
 plan-integrity check, not a recommender. Reads the saved ledger, fetches current prices via
